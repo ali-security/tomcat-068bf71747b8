@@ -36,6 +36,7 @@ import javax.servlet.http.PushBuilder;
 import org.apache.catalina.Context;
 import org.apache.catalina.authenticator.AuthenticatorBase;
 import org.apache.catalina.connector.Request;
+import org.apache.catalina.util.RequestUtil;
 import org.apache.catalina.util.SessionConfig;
 import org.apache.coyote.ActionCode;
 import org.apache.tomcat.util.buf.HexUtils;
@@ -345,7 +346,9 @@ public class ApplicationPushBuilder implements PushBuilder {
 
         // Undecoded path - just %nn encoded
         pushTarget.requestURI().setString(pushPath);
-        pushTarget.decodedURI().setString(decode(pushPath,
+        // Decoded path - CoyoteAdapter expects the decodedURI of an in-memory
+        // request to have any path parameters removed
+        pushTarget.decodedURI().setString(decode(RequestUtil.stripPathParams(pushPath, null),
                 catalinaRequest.getConnector().getURICharset()));
 
         // Query string
